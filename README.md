@@ -17,6 +17,11 @@ flowchart LR
     C -- no --> OK[Pass]
     P --> L[(SQLite log +<br/>evidence image)]
     L --> M[Monitor: more defects<br/>or drifting camera/light?]
+    classDef default fill:#eef3f1,stroke:#1b6b5c,stroke-width:1.5px,color:#12201c
+    classDef bad fill:#f8e3df,stroke:#a3361f,stroke-width:1.5px,color:#3a130b
+    classDef good fill:#dff1e8,stroke:#1b6b5c,stroke-width:1.5px,color:#0f2a21
+    class R bad
+    class OK good
 ```
 
 ## Read this first: what this repository does and does not show
