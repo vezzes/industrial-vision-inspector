@@ -1,0 +1,1680 @@
+{
+  "protocol": {
+    "test_seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005
+    ],
+    "items_per_stream": 200,
+    "defect_rate": 0.15,
+    "severity_range": [
+      0.1,
+      1.0
+    ],
+    "quick": false
+  },
+  "threshold": 8.758760747909545,
+  "main": {
+    "n_scored_items": 1200,
+    "n_good": 1028,
+    "n_defective": 172,
+    "false_reject": {
+      "k": 14,
+      "n": 1028,
+      "rate": 0.013618677042801557,
+      "ci95": [
+        0.008129389401671763,
+        0.022729610661903883
+      ]
+    },
+    "defect_recall": {
+      "k": 135,
+      "n": 172,
+      "rate": 0.7848837209302325,
+      "ci95": [
+        0.7176074459958405,
+        0.8397123236149909
+      ]
+    },
+    "precision_at_test_prevalence": 0.9060402684563759,
+    "auroc_item": 0.9730623925436612,
+    "by_defect": {
+      "blowhole": {
+        "n": 24,
+        "auroc": 0.9925826848249028,
+        "recall": {
+          "k": 19,
+          "n": 24,
+          "rate": 0.7916666666666666,
+          "ci95": [
+            0.5952915551476452,
+            0.9075531089521192
+          ]
+        }
+      },
+      "chip": {
+        "n": 35,
+        "auroc": 0.9979433018343524,
+        "recall": {
+          "k": 33,
+          "n": 35,
+          "rate": 0.9428571428571428,
+          "ci95": [
+            0.8139261926062996,
+            0.984187170385956
+          ]
+        }
+      },
+      "crack": {
+        "n": 35,
+        "auroc": 0.9852695942190106,
+        "recall": {
+          "k": 29,
+          "n": 35,
+          "rate": 0.8285714285714286,
+          "ci95": [
+            0.6731739236041119,
+            0.9189747005514328
+          ]
+        }
+      },
+      "discoloration": {
+        "n": 24,
+        "auroc": 0.8645022697795072,
+        "recall": {
+          "k": 7,
+          "n": 24,
+          "rate": 0.2916666666666667,
+          "ci95": [
+            0.14914460334164278,
+            0.49168063658709704
+          ]
+        }
+      },
+      "foreign": {
+        "n": 28,
+        "auroc": 0.9895775430794886,
+        "recall": {
+          "k": 23,
+          "n": 28,
+          "rate": 0.8214285714285714,
+          "ci95": [
+            0.644082084514089,
+            0.9212161417056989
+          ]
+        }
+      },
+      "mold": {
+        "n": 26,
+        "auroc": 0.9875411553427118,
+        "recall": {
+          "k": 24,
+          "n": 26,
+          "rate": 0.9230769230769231,
+          "ci95": [
+            0.7585805251948495,
+            0.9786453608166245
+          ]
+        }
+      }
+    },
+    "by_severity": {
+      "0.1-0.3": {
+        "n": 46,
+        "auroc": 0.9397944510235154,
+        "recall": {
+          "k": 19,
+          "n": 46,
+          "rate": 0.41304347826086957,
+          "ci95": [
+            0.2828839329710102,
+            0.5566075761298211
+          ]
+        }
+      },
+      "0.3-0.5": {
+        "n": 26,
+        "auroc": 0.9346004190362167,
+        "recall": {
+          "k": 20,
+          "n": 26,
+          "rate": 0.7692307692307693,
+          "ci95": [
+            0.5794807424804321,
+            0.8896630031632332
+          ]
+        }
+      },
+      "0.5-0.75": {
+        "n": 47,
+        "auroc": 0.9973300769931286,
+        "recall": {
+          "k": 44,
+          "n": 47,
+          "rate": 0.9361702127659575,
+          "ci95": [
+            0.828371220656221,
+            0.9780550129792271
+          ]
+        }
+      },
+      "0.75-1": {
+        "n": 53,
+        "auroc": 0.9992841935247045,
+        "recall": {
+          "k": 52,
+          "n": 53,
+          "rate": 0.9811320754716981,
+          "ci95": [
+            0.9005685649885059,
+            0.9966616326132506
+          ]
+        }
+      }
+    },
+    "pooling": {
+      "single_view": {
+        "auroc": 0.9718011944620396,
+        "recall_at_1pct_frr_oracle": 0.7732558139534884
+      },
+      "max_over_views": {
+        "auroc": 0.9718803728169396,
+        "recall_at_1pct_frr_oracle": 0.7848837209302325
+      },
+      "median_over_views": {
+        "auroc": 0.9730623925436612,
+        "recall_at_1pct_frr_oracle": 0.7674418604651163
+      },
+      "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+    },
+    "tracking": {
+      "products_expected_to_have_a_decision": 1194,
+      "decisions": 1200,
+      "products_without_decision": 0,
+      "products_with_more_than_one_decision": 0,
+      "decisions_not_matched_to_a_product": 0,
+      "unverified_decisions": 0
+    },
+    "reject_timing": {
+      "fired": 149,
+      "on_the_intended_product": {
+        "k": 149,
+        "n": 149,
+        "rate": 1.0,
+        "ci95": [
+          0.9748654816489752,
+          1.0
+        ]
+      },
+      "tolerance_px": 20.0,
+      "dx_px_median_abs": 2.2864004266435813
+    },
+    "throughput": {
+      "frames": 36758,
+      "seconds_including_simulation": 523.9002408981323,
+      "frames_per_second_including_simulation": 70.16221244140878,
+      "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+    }
+  },
+  "monitor_alerts_main": [],
+  "stress": {
+    "illumination_wobble_20pct__flat_field_on": {
+      "n_scored_items": 250,
+      "n_good": 208,
+      "n_defective": 42,
+      "false_reject": {
+        "k": 7,
+        "n": 208,
+        "rate": 0.03365384615384615,
+        "ci95": [
+          0.01639555722601255,
+          0.06782586104122108
+        ]
+      },
+      "defect_recall": {
+        "k": 37,
+        "n": 42,
+        "rate": 0.8809523809523809,
+        "ci95": [
+          0.7499931819289246,
+          0.9480627323498091
+        ]
+      },
+      "precision_at_test_prevalence": 0.8409090909090909,
+      "auroc_item": 0.9777930402930403,
+      "by_defect": {
+        "blowhole": {
+          "n": 7,
+          "auroc": 1.0,
+          "recall": {
+            "k": 7,
+            "n": 7,
+            "rate": 1.0,
+            "ci95": [
+              0.6456611570247934,
+              1.0
+            ]
+          }
+        },
+        "chip": {
+          "n": 5,
+          "auroc": 1.0,
+          "recall": {
+            "k": 5,
+            "n": 5,
+            "rate": 1.0,
+            "ci95": [
+              0.5655085052479191,
+              1.0
+            ]
+          }
+        },
+        "crack": {
+          "n": 8,
+          "auroc": 1.0,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 4,
+          "auroc": 0.8257211538461539,
+          "recall": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25,
+            "ci95": [
+              0.045586062644636216,
+              0.6993639475573634
+            ]
+          }
+        },
+        "foreign": {
+          "n": 7,
+          "auroc": 0.9663461538461539,
+          "recall": {
+            "k": 5,
+            "n": 7,
+            "rate": 0.7142857142857143,
+            "ci95": [
+              0.35892909014821267,
+              0.9177828342909844
+            ]
+          }
+        },
+        "mold": {
+          "n": 11,
+          "auroc": 1.0,
+          "recall": {
+            "k": 11,
+            "n": 11,
+            "rate": 1.0,
+            "ci95": [
+              0.7411599827511859,
+              1.0
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 7,
+          "auroc": 0.9732142857142857,
+          "recall": {
+            "k": 6,
+            "n": 7,
+            "rate": 0.8571428571428571,
+            "ci95": [
+              0.48686549668097007,
+              0.9743210440510253
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 12,
+          "auroc": 0.9711538461538461,
+          "recall": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666,
+            "ci95": [
+              0.6461140782014047,
+              0.9851352905492264
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 13,
+          "auroc": 0.9737426035502958,
+          "recall": {
+            "k": 11,
+            "n": 13,
+            "rate": 0.8461538461538461,
+            "ci95": [
+              0.5776482949136899,
+              0.9567427368172621
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 10,
+          "auroc": 0.9942307692307693,
+          "recall": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "ci95": [
+              0.5958436145024278,
+              0.9821242504842788
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9748168498168498,
+          "recall_at_1pct_frr_oracle": 0.8571428571428571
+        },
+        "max_over_views": {
+          "auroc": 0.9774496336996337,
+          "recall_at_1pct_frr_oracle": 0.8809523809523809
+        },
+        "median_over_views": {
+          "auroc": 0.9777930402930403,
+          "recall_at_1pct_frr_oracle": 0.8809523809523809
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 249,
+        "decisions": 250,
+        "products_without_decision": 0,
+        "products_with_more_than_one_decision": 0,
+        "decisions_not_matched_to_a_product": 0,
+        "unverified_decisions": 0
+      },
+      "reject_timing": {
+        "fired": 44,
+        "on_the_intended_product": {
+          "k": 44,
+          "n": 44,
+          "rate": 1.0,
+          "ci95": [
+            0.9197016822179859,
+            0.9999999999999999
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 1.1624722464790693
+      },
+      "throughput": {
+        "frames": 7587,
+        "seconds_including_simulation": 107.04949712753296,
+        "frames_per_second_including_simulation": 70.8737565666587,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": []
+    },
+    "illumination_wobble_20pct__flat_field_off": {
+      "n_scored_items": 250,
+      "n_good": 212,
+      "n_defective": 38,
+      "false_reject": {
+        "k": 4,
+        "n": 212,
+        "rate": 0.018867924528301886,
+        "ci95": [
+          0.007361105154346095,
+          0.04750134953464806
+        ]
+      },
+      "defect_recall": {
+        "k": 37,
+        "n": 38,
+        "rate": 0.9736842105263158,
+        "ci95": [
+          0.8650482156319974,
+          0.9953395324464698
+        ]
+      },
+      "precision_at_test_prevalence": 0.9024390243902439,
+      "auroc_item": 0.9962760675273088,
+      "by_defect": {
+        "blowhole": {
+          "n": 8,
+          "auroc": 0.9982311320754716,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        },
+        "chip": {
+          "n": 4,
+          "auroc": 1.0,
+          "recall": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5100999795960008,
+              1.0
+            ]
+          }
+        },
+        "crack": {
+          "n": 6,
+          "auroc": 1.0,
+          "recall": {
+            "k": 6,
+            "n": 6,
+            "rate": 1.0,
+            "ci95": [
+              0.6096569663469354,
+              0.9999999999999999
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 4,
+          "auroc": 0.9775943396226415,
+          "recall": {
+            "k": 3,
+            "n": 4,
+            "rate": 0.75,
+            "ci95": [
+              0.3006360524426366,
+              0.9544139373553637
+            ]
+          }
+        },
+        "foreign": {
+          "n": 7,
+          "auroc": 0.9986522911051213,
+          "recall": {
+            "k": 7,
+            "n": 7,
+            "rate": 1.0,
+            "ci95": [
+              0.6456611570247934,
+              1.0
+            ]
+          }
+        },
+        "mold": {
+          "n": 9,
+          "auroc": 0.9968553459119497,
+          "recall": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.7008472464490407,
+              1.0
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 5,
+          "auroc": 0.9943396226415094,
+          "recall": {
+            "k": 5,
+            "n": 5,
+            "rate": 1.0,
+            "ci95": [
+              0.5655085052479191,
+              1.0
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 6,
+          "auroc": 0.9834905660377359,
+          "recall": {
+            "k": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "ci95": [
+              0.43649056343635395,
+              0.9699474141282697
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 9,
+          "auroc": 0.999475890985325,
+          "recall": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.7008472464490407,
+              1.0
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 18,
+          "auroc": 0.999475890985325,
+          "recall": {
+            "k": 18,
+            "n": 18,
+            "rate": 1.0,
+            "ci95": [
+              0.8241154494176252,
+              1.0
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9936693147964251,
+          "recall_at_1pct_frr_oracle": 0.8421052631578947
+        },
+        "max_over_views": {
+          "auroc": 0.9961519364448858,
+          "recall_at_1pct_frr_oracle": 0.9210526315789473
+        },
+        "median_over_views": {
+          "auroc": 0.9962760675273088,
+          "recall_at_1pct_frr_oracle": 0.9473684210526315
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 249,
+        "decisions": 250,
+        "products_without_decision": 0,
+        "products_with_more_than_one_decision": 0,
+        "decisions_not_matched_to_a_product": 0,
+        "unverified_decisions": 0
+      },
+      "reject_timing": {
+        "fired": 41,
+        "on_the_intended_product": {
+          "k": 41,
+          "n": 41,
+          "rate": 1.0,
+          "ci95": [
+            0.9143295511310926,
+            1.0
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 2.5651213777859994
+      },
+      "throughput": {
+        "frames": 7288,
+        "seconds_including_simulation": 98.54532837867737,
+        "frames_per_second_including_simulation": 73.95581424209787,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": []
+    },
+    "illumination_dim_35pct__flat_field_on": {
+      "n_scored_items": 250,
+      "n_good": 215,
+      "n_defective": 35,
+      "false_reject": {
+        "k": 1,
+        "n": 215,
+        "rate": 0.004651162790697674,
+        "ci95": [
+          0.0008214956814042579,
+          0.025871783841319024
+        ]
+      },
+      "defect_recall": {
+        "k": 31,
+        "n": 35,
+        "rate": 0.8857142857142857,
+        "ci95": [
+          0.7404820521187976,
+          0.9546489414551025
+        ]
+      },
+      "precision_at_test_prevalence": 0.96875,
+      "auroc_item": 0.9936212624584717,
+      "by_defect": {
+        "blowhole": {
+          "n": 4,
+          "auroc": 0.9965116279069768,
+          "recall": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5100999795960008,
+              1.0
+            ]
+          }
+        },
+        "chip": {
+          "n": 8,
+          "auroc": 0.9982558139534884,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        },
+        "crack": {
+          "n": 8,
+          "auroc": 0.9982558139534884,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 3,
+          "auroc": 0.9488372093023256,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.5615060804490177
+            ]
+          }
+        },
+        "foreign": {
+          "n": 8,
+          "auroc": 0.9965116279069768,
+          "recall": {
+            "k": 7,
+            "n": 8,
+            "rate": 0.875,
+            "ci95": [
+              0.5291051942301386,
+              0.9775830911367038
+            ]
+          }
+        },
+        "mold": {
+          "n": 4,
+          "auroc": 1.0,
+          "recall": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5100999795960008,
+              1.0
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 1,
+          "auroc": 0.9953488372093023,
+          "recall": {
+            "k": 1,
+            "n": 1,
+            "rate": 1.0,
+            "ci95": [
+              0.20654329147389294,
+              1.0
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 10,
+          "auroc": 0.9948837209302326,
+          "recall": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "ci95": [
+              0.5958436145024278,
+              0.9821242504842788
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 13,
+          "auroc": 0.9949910554561717,
+          "recall": {
+            "k": 12,
+            "n": 13,
+            "rate": 0.9230769230769231,
+            "ci95": [
+              0.6668546607175265,
+              0.9862899336203037
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 11,
+          "auroc": 0.9906976744186047,
+          "recall": {
+            "k": 9,
+            "n": 11,
+            "rate": 0.8181818181818182,
+            "ci95": [
+              0.5230138624217553,
+              0.9486333993289995
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9929568106312292,
+          "recall_at_1pct_frr_oracle": 0.9142857142857143
+        },
+        "max_over_views": {
+          "auroc": 0.9921594684385382,
+          "recall_at_1pct_frr_oracle": 0.8857142857142857
+        },
+        "median_over_views": {
+          "auroc": 0.9936212624584717,
+          "recall_at_1pct_frr_oracle": 0.9142857142857143
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 249,
+        "decisions": 250,
+        "products_without_decision": 0,
+        "products_with_more_than_one_decision": 0,
+        "decisions_not_matched_to_a_product": 0,
+        "unverified_decisions": 0
+      },
+      "reject_timing": {
+        "fired": 32,
+        "on_the_intended_product": {
+          "k": 32,
+          "n": 32,
+          "rate": 1.0,
+          "ci95": [
+            0.8928172849426366,
+            1.0
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 2.490855705968727
+      },
+      "throughput": {
+        "frames": 7529,
+        "seconds_including_simulation": 109.29701972007751,
+        "frames_per_second_including_simulation": 68.88568434237871,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": []
+    },
+    "illumination_dim_35pct__flat_field_off": {
+      "n_scored_items": 250,
+      "n_good": 213,
+      "n_defective": 37,
+      "false_reject": {
+        "k": 1,
+        "n": 213,
+        "rate": 0.004694835680751174,
+        "ci95": [
+          0.0008292137381074073,
+          0.026110266509225207
+        ]
+      },
+      "defect_recall": {
+        "k": 27,
+        "n": 37,
+        "rate": 0.7297297297297297,
+        "ci95": [
+          0.5702152452607867,
+          0.8460270175300932
+        ]
+      },
+      "precision_at_test_prevalence": 0.9642857142857143,
+      "auroc_item": 0.9944169521634311,
+      "by_defect": {
+        "blowhole": {
+          "n": 11,
+          "auroc": 0.9953051643192489,
+          "recall": {
+            "k": 8,
+            "n": 11,
+            "rate": 0.7272727272727273,
+            "ci95": [
+              0.4343497069897537,
+              0.9025411942607853
+            ]
+          }
+        },
+        "chip": {
+          "n": 9,
+          "auroc": 1.0,
+          "recall": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.7008472464490407,
+              1.0
+            ]
+          }
+        },
+        "crack": {
+          "n": 6,
+          "auroc": 0.9960876369327074,
+          "recall": {
+            "k": 4,
+            "n": 6,
+            "rate": 0.6666666666666666,
+            "ci95": [
+              0.29998832134152864,
+              0.9032306674407831
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 3,
+          "auroc": 0.9702660406885759,
+          "recall": {
+            "k": 0,
+            "n": 3,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.5615060804490177
+            ]
+          }
+        },
+        "foreign": {
+          "n": 2,
+          "auroc": 0.9976525821596244,
+          "recall": {
+            "k": 2,
+            "n": 2,
+            "rate": 1.0,
+            "ci95": [
+              0.34237195288961925,
+              1.0
+            ]
+          }
+        },
+        "mold": {
+          "n": 6,
+          "auroc": 0.9937402190923318,
+          "recall": {
+            "k": 4,
+            "n": 6,
+            "rate": 0.6666666666666666,
+            "ci95": [
+              0.29998832134152864,
+              0.9032306674407831
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 12,
+          "auroc": 0.985133020344288,
+          "recall": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333,
+            "ci95": [
+              0.13811783989736134,
+              0.609382412602386
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 8,
+          "auroc": 0.9988262910798122,
+          "recall": {
+            "k": 7,
+            "n": 8,
+            "rate": 0.875,
+            "ci95": [
+              0.5291051942301386,
+              0.9775830911367038
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 9,
+          "auroc": 0.9979134063641106,
+          "recall": {
+            "k": 8,
+            "n": 9,
+            "rate": 0.8888888888888888,
+            "ci95": [
+              0.5649937852319399,
+              0.9801096286728695
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 8,
+          "auroc": 1.0,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9936556274584444,
+          "recall_at_1pct_frr_oracle": 0.8648648648648649
+        },
+        "max_over_views": {
+          "auroc": 0.9950513894175866,
+          "recall_at_1pct_frr_oracle": 0.918918918918919
+        },
+        "median_over_views": {
+          "auroc": 0.9944169521634311,
+          "recall_at_1pct_frr_oracle": 0.8648648648648649
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 249,
+        "decisions": 250,
+        "products_without_decision": 0,
+        "products_with_more_than_one_decision": 0,
+        "decisions_not_matched_to_a_product": 0,
+        "unverified_decisions": 0
+      },
+      "reject_timing": {
+        "fired": 28,
+        "on_the_intended_product": {
+          "k": 28,
+          "n": 28,
+          "rate": 1.0,
+          "ci95": [
+            0.8793527963418923,
+            1.0
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 1.8533652911786476
+      },
+      "throughput": {
+        "frames": 7895,
+        "seconds_including_simulation": 110.55339932441711,
+        "frames_per_second_including_simulation": 71.41345312080594,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": []
+    },
+    "belt_speed_jitter_10pct": {
+      "n_scored_items": 250,
+      "n_good": 206,
+      "n_defective": 44,
+      "false_reject": {
+        "k": 4,
+        "n": 206,
+        "rate": 0.019417475728155338,
+        "ci95": [
+          0.00757622659597464,
+          0.04885491003279677
+        ]
+      },
+      "defect_recall": {
+        "k": 36,
+        "n": 44,
+        "rate": 0.8181818181818182,
+        "ci95": [
+          0.6803916324485767,
+          0.9048730744174144
+        ]
+      },
+      "precision_at_test_prevalence": 0.9,
+      "auroc_item": 0.9942630185348632,
+      "by_defect": {
+        "blowhole": {
+          "n": 2,
+          "auroc": 1.0,
+          "recall": {
+            "k": 2,
+            "n": 2,
+            "rate": 1.0,
+            "ci95": [
+              0.34237195288961925,
+              1.0
+            ]
+          }
+        },
+        "chip": {
+          "n": 6,
+          "auroc": 1.0,
+          "recall": {
+            "k": 6,
+            "n": 6,
+            "rate": 1.0,
+            "ci95": [
+              0.6096569663469354,
+              0.9999999999999999
+            ]
+          }
+        },
+        "crack": {
+          "n": 11,
+          "auroc": 1.0,
+          "recall": {
+            "k": 11,
+            "n": 11,
+            "rate": 1.0,
+            "ci95": [
+              0.7411599827511859,
+              1.0
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 5,
+          "auroc": 0.9718446601941747,
+          "recall": {
+            "k": 1,
+            "n": 5,
+            "rate": 0.2,
+            "ci95": [
+              0.03622316096978745,
+              0.6244717358814613
+            ]
+          }
+        },
+        "foreign": {
+          "n": 6,
+          "auroc": 0.9902912621359223,
+          "recall": {
+            "k": 4,
+            "n": 6,
+            "rate": 0.6666666666666666,
+            "ci95": [
+              0.29998832134152864,
+              0.9032306674407831
+            ]
+          }
+        },
+        "mold": {
+          "n": 14,
+          "auroc": 0.9961858529819695,
+          "recall": {
+            "k": 12,
+            "n": 14,
+            "rate": 0.8571428571428571,
+            "ci95": [
+              0.600580922361363,
+              0.9599069262620787
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 9,
+          "auroc": 0.9854368932038835,
+          "recall": {
+            "k": 4,
+            "n": 9,
+            "rate": 0.4444444444444444,
+            "ci95": [
+              0.188775429471914,
+              0.7333526542559703
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 9,
+          "auroc": 0.9946062567421791,
+          "recall": {
+            "k": 8,
+            "n": 9,
+            "rate": 0.8888888888888888,
+            "ci95": [
+              0.5649937852319399,
+              0.9801096286728695
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 16,
+          "auroc": 0.9966626213592233,
+          "recall": {
+            "k": 14,
+            "n": 16,
+            "rate": 0.875,
+            "ci95": [
+              0.6397666856325173,
+              0.9650232506629428
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 10,
+          "auroc": 0.9980582524271845,
+          "recall": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "ci95": [
+              0.7224598312333834,
+              1.0
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9933804060017652,
+          "recall_at_1pct_frr_oracle": 0.7954545454545454
+        },
+        "max_over_views": {
+          "auroc": 0.992828773168579,
+          "recall_at_1pct_frr_oracle": 0.8181818181818182
+        },
+        "median_over_views": {
+          "auroc": 0.9942630185348632,
+          "recall_at_1pct_frr_oracle": 0.7954545454545454
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 249,
+        "decisions": 250,
+        "products_without_decision": 0,
+        "products_with_more_than_one_decision": 0,
+        "decisions_not_matched_to_a_product": 0,
+        "unverified_decisions": 0
+      },
+      "reject_timing": {
+        "fired": 40,
+        "on_the_intended_product": {
+          "k": 40,
+          "n": 40,
+          "rate": 1.0,
+          "ci95": [
+            0.9123754607496077,
+            1.0
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 5.6394780708534995
+      },
+      "throughput": {
+        "frames": 7533,
+        "seconds_including_simulation": 112.31799721717834,
+        "frames_per_second_including_simulation": 67.06850359372214,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": []
+    },
+    "dense_spacing_8px_gaps": {
+      "n_scored_items": 243,
+      "n_good": 207,
+      "n_defective": 34,
+      "false_reject": {
+        "k": 7,
+        "n": 207,
+        "rate": 0.033816425120772944,
+        "ci95": [
+          0.01647522295112535,
+          0.06814564883129329
+        ]
+      },
+      "defect_recall": {
+        "k": 29,
+        "n": 34,
+        "rate": 0.8529411764705882,
+        "ci95": [
+          0.6987161182594804,
+          0.9355065361737359
+        ]
+      },
+      "precision_at_test_prevalence": 0.8055555555555556,
+      "auroc_item": 0.9596476271668087,
+      "by_defect": {
+        "blowhole": {
+          "n": 3,
+          "auroc": 0.9935587761674718,
+          "recall": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "ci95": [
+              0.43849391955098227,
+              1.0
+            ]
+          }
+        },
+        "chip": {
+          "n": 5,
+          "auroc": 0.991304347826087,
+          "recall": {
+            "k": 5,
+            "n": 5,
+            "rate": 1.0,
+            "ci95": [
+              0.5655085052479191,
+              1.0
+            ]
+          }
+        },
+        "crack": {
+          "n": 7,
+          "auroc": 0.9930986887508627,
+          "recall": {
+            "k": 7,
+            "n": 7,
+            "rate": 1.0,
+            "ci95": [
+              0.6456611570247934,
+              1.0
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 5,
+          "auroc": 0.7739130434782608,
+          "recall": {
+            "k": 1,
+            "n": 5,
+            "rate": 0.2,
+            "ci95": [
+              0.03622316096978745,
+              0.6244717358814613
+            ]
+          }
+        },
+        "foreign": {
+          "n": 6,
+          "auroc": 0.9830917874396136,
+          "recall": {
+            "k": 5,
+            "n": 6,
+            "rate": 0.8333333333333334,
+            "ci95": [
+              0.43649056343635395,
+              0.9699474141282697
+            ]
+          }
+        },
+        "mold": {
+          "n": 8,
+          "auroc": 0.9963768115942029,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 8,
+          "auroc": 0.8683574879227053,
+          "recall": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625,
+            "ci95": [
+              0.30573785458380187,
+              0.863158240538479
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 7,
+          "auroc": 0.9751552795031055,
+          "recall": {
+            "k": 6,
+            "n": 7,
+            "rate": 0.8571428571428571,
+            "ci95": [
+              0.48686549668097007,
+              0.9743210440510253
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 9,
+          "auroc": 0.9978529253891573,
+          "recall": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.7008472464490407,
+              1.0
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 10,
+          "auroc": 0.9874396135265701,
+          "recall": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "ci95": [
+              0.5958436145024278,
+              0.9821242504842788
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9559533958510941,
+          "recall_at_1pct_frr_oracle": 0.5
+        },
+        "max_over_views": {
+          "auroc": 0.9478545041204888,
+          "recall_at_1pct_frr_oracle": 0.5294117647058824
+        },
+        "median_over_views": {
+          "auroc": 0.9596476271668087,
+          "recall_at_1pct_frr_oracle": 0.6176470588235294
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 242,
+        "decisions": 250,
+        "products_without_decision": 2,
+        "products_with_more_than_one_decision": 2,
+        "decisions_not_matched_to_a_product": 6,
+        "unverified_decisions": 7
+      },
+      "reject_timing": {
+        "fired": 45,
+        "on_the_intended_product": {
+          "k": 39,
+          "n": 45,
+          "rate": 0.8666666666666667,
+          "ci95": [
+            0.738224177587027,
+            0.9374293636565033
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 2.5538879060037516
+      },
+      "throughput": {
+        "frames": 3785,
+        "seconds_including_simulation": 65.25651049613953,
+        "frames_per_second_including_simulation": 58.001875540432316,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": [
+        {
+          "kind": "reject_rate",
+          "item": 141,
+          "detail": "reject rate 26% over the last 100 items (limit 25%)"
+        }
+      ]
+    },
+    "strong_motion_blur_9px": {
+      "n_scored_items": 250,
+      "n_good": 216,
+      "n_defective": 34,
+      "false_reject": {
+        "k": 145,
+        "n": 216,
+        "rate": 0.6712962962962963,
+        "ci95": [
+          0.6061353312255136,
+          0.7304706614528511
+        ]
+      },
+      "defect_recall": {
+        "k": 34,
+        "n": 34,
+        "rate": 1.0,
+        "ci95": [
+          0.8984820937803899,
+          1.0
+        ]
+      },
+      "precision_at_test_prevalence": 0.18994413407821228,
+      "auroc_item": 0.9237472766884531,
+      "by_defect": {
+        "blowhole": {
+          "n": 8,
+          "auroc": 0.9820601851851852,
+          "recall": {
+            "k": 8,
+            "n": 8,
+            "rate": 1.0,
+            "ci95": [
+              0.6755843804891231,
+              1.0
+            ]
+          }
+        },
+        "chip": {
+          "n": 4,
+          "auroc": 0.9664351851851852,
+          "recall": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5100999795960008,
+              1.0
+            ]
+          }
+        },
+        "crack": {
+          "n": 7,
+          "auroc": 0.923941798941799,
+          "recall": {
+            "k": 7,
+            "n": 7,
+            "rate": 1.0,
+            "ci95": [
+              0.6456611570247934,
+              1.0
+            ]
+          }
+        },
+        "discoloration": {
+          "n": 5,
+          "auroc": 0.6916666666666667,
+          "recall": {
+            "k": 5,
+            "n": 5,
+            "rate": 1.0,
+            "ci95": [
+              0.5655085052479191,
+              1.0
+            ]
+          }
+        },
+        "foreign": {
+          "n": 6,
+          "auroc": 0.9768518518518519,
+          "recall": {
+            "k": 6,
+            "n": 6,
+            "rate": 1.0,
+            "ci95": [
+              0.6096569663469354,
+              0.9999999999999999
+            ]
+          }
+        },
+        "mold": {
+          "n": 4,
+          "auroc": 0.9745370370370371,
+          "recall": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5100999795960008,
+              1.0
+            ]
+          }
+        }
+      },
+      "by_severity": {
+        "0.1-0.3": {
+          "n": 10,
+          "auroc": 0.8523148148148149,
+          "recall": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "ci95": [
+              0.7224598312333834,
+              1.0
+            ]
+          }
+        },
+        "0.3-0.5": {
+          "n": 4,
+          "auroc": 0.9594907407407407,
+          "recall": {
+            "k": 4,
+            "n": 4,
+            "rate": 1.0,
+            "ci95": [
+              0.5100999795960008,
+              1.0
+            ]
+          }
+        },
+        "0.5-0.75": {
+          "n": 10,
+          "auroc": 0.9217592592592593,
+          "recall": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "ci95": [
+              0.7224598312333834,
+              1.0
+            ]
+          }
+        },
+        "0.75-1": {
+          "n": 10,
+          "auroc": 0.9828703703703704,
+          "recall": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "ci95": [
+              0.7224598312333834,
+              1.0
+            ]
+          }
+        }
+      },
+      "pooling": {
+        "single_view": {
+          "auroc": 0.9264705882352942,
+          "recall_at_1pct_frr_oracle": 0.5588235294117647
+        },
+        "max_over_views": {
+          "auroc": 0.9297385620915033,
+          "recall_at_1pct_frr_oracle": 0.5
+        },
+        "median_over_views": {
+          "auroc": 0.9237472766884531,
+          "recall_at_1pct_frr_oracle": 0.5294117647058824
+        },
+        "note": "oracle = threshold taken from the test goods themselves; only for comparing pooling rules"
+      },
+      "tracking": {
+        "products_expected_to_have_a_decision": 249,
+        "decisions": 250,
+        "products_without_decision": 0,
+        "products_with_more_than_one_decision": 0,
+        "decisions_not_matched_to_a_product": 0,
+        "unverified_decisions": 0
+      },
+      "reject_timing": {
+        "fired": 178,
+        "on_the_intended_product": {
+          "k": 178,
+          "n": 178,
+          "rate": 1.0,
+          "ci95": [
+            0.9788739210389701,
+            1.0
+          ]
+        },
+        "tolerance_px": 20.0,
+        "dx_px_median_abs": 2.4529980232890125
+      },
+      "throughput": {
+        "frames": 7400,
+        "seconds_including_simulation": 109.15359807014465,
+        "frames_per_second_including_simulation": 67.79437536492922,
+        "note": "the simulator renders the frames in the same process, so this under-states the pipeline's own speed"
+      },
+      "monitor_alerts": [
+        {
+          "kind": "reject_rate",
+          "item": 100,
+          "detail": "reject rate 74% over the last 100 items (limit 25%)"
+        },
+        {
+          "kind": "score_drift",
+          "item": 171,
+          "detail": "median score of passed items 8.54 vs calibration 7.26 (+13.2 sigma)"
+        }
+      ]
+    }
+  },
+  "model": {
+    "threshold": 8.758760747909545,
+    "pretrained_backbone": true,
+    "train": {
+      "n_train_items": 150,
+      "n_cal_items": 500,
+      "target_false_reject": 0.01,
+      "train_seed": 1000,
+      "cal_seed": 1001,
+      "coreset_ratio": 0.05,
+      "max_bank": 6000,
+      "view_subsample": 2
+    },
+    "n_cal_scores": 500,
+    "bank_size": 3220
+  },
+  "software_version": "0.1.0"
+}

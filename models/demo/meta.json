@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0",
+  "threshold": 8.758760747909545,
+  "ref_level": [
+    151.0,
+    108.0,
+    64.0
+  ],
+  "line": {
+    "zone_x": [
+      150.0,
+      430.0
+    ],
+    "view_stride": 5,
+    "min_views": 3,
+    "gate_x": 590.0,
+    "pooling": "median",
+    "unverified_policy": "reject",
+    "ref_level": null
+  },
+  "pretrained_backbone": true,
+  "train": {
+    "n_train_items": 150,
+    "n_cal_items": 500,
+    "target_false_reject": 0.01,
+    "train_seed": 1000,
+    "cal_seed": 1001,
+    "coreset_ratio": 0.05,
+    "max_bank": 6000,
+    "view_subsample": 2
+  },
+  "n_cal_scores": 500,
+  "cal_score_quantiles": {
+    "0.5": 7.259666204452515,
+    "0.9": 7.952586078643799,
+    "0.99": 8.758760747909545
+  },
+  "cal_score_mean": 7.279120313644409,
+  "cal_score_std": 0.5462951913339134,
+  "n_train_patches": 64406,
+  "bank_size": 3220
+}
