@@ -10,12 +10,12 @@ healthy production) and live operation.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, replace
 from typing import Protocol
 
 import numpy as np
 
-from .segment import belt_level, detect_items, extract_crop
+from .segment import DEFAULT_SEGMENT, SegmentConfig, belt_level, detect_items, extract_crop
 from .track import Track, Tracker
 
 
@@ -32,6 +32,36 @@ class LineConfig:
     pooling: str = "median"                          # how views are combined into one item score
     unverified_policy: str = "reject"                # product lost or too few views: "reject" (fail-safe) or "pass"
     ref_level: tuple[float, float, float] | None = None   # reference belt level for flat-field gain correction
+    segment: SegmentConfig = DEFAULT_SEGMENT         # how products are found and cropped
+    track_gate_px: float = 30.0                      # largest jump of a product between two frames that still counts as the same product
+    track_max_misses: int = 4                        # frames a product may vanish before its track is closed
+
+    def with_ref_level(self, ref: tuple[float, float, float] | None) -> LineConfig:
+        return replace(self, ref_level=ref)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> LineConfig:
+        """Build from plain data (a YAML file or a saved model). Unknown keys are an error, so a typo is not ignored."""
+        allowed = {f.name for f in fields(cls)}
+        bad = sorted(set(d) - allowed)
+        if bad:
+            raise ValueError(f"unknown line setting(s) {bad}; allowed: {sorted(allowed)}")
+        seg_allowed = {f.name for f in fields(SegmentConfig)}
+        seg = dict(d.get("segment") or {})
+        bad = sorted(set(seg) - seg_allowed)
+        if bad:
+            raise ValueError(f"unknown segment setting(s) {bad}; allowed: {sorted(seg_allowed)}")
+        kw = {k: v for k, v in d.items() if k != "segment"}
+        if kw.get("zone_x") is not None:
+            kw["zone_x"] = tuple(float(v) for v in kw["zone_x"])
+        if kw.get("ref_level") is not None:
+            kw["ref_level"] = tuple(float(v) for v in kw["ref_level"])
+        cfg = cls(**kw, segment=SegmentConfig(**seg))
+        if len(cfg.zone_x) != 2 or not cfg.zone_x[0] < cfg.zone_x[1] < cfg.gate_x:
+            raise ValueError("need zone_x = [start, end] with start < end < gate_x (products move towards larger x)")
+        if cfg.pooling not in ("median", "max") or cfg.unverified_policy not in ("reject", "pass"):
+            raise ValueError("pooling must be median or max; unverified_policy must be reject or pass")
+        return cfg
 
 
 @dataclass
@@ -57,7 +87,7 @@ class LineRunner:
         self.scorer = scorer
         self.threshold = threshold
         self.keep_views = keep_views
-        self.tracker = Tracker()
+        self.tracker = Tracker(gate_px=self.cfg.track_gate_px, max_misses=self.cfg.track_max_misses)
         self._views: dict[int, list[tuple[np.ndarray, np.ndarray]]] = {}
         self._last_view: dict[int, int] = {}
         self._decided: set[int] = set()
@@ -69,7 +99,7 @@ class LineRunner:
     def process(self, frame: np.ndarray, idx: int) -> tuple[list[ItemDecision], list[tuple[int, int]]]:
         """Returns (decisions made on this frame, rejects fired on this frame as (track_id, frame))."""
         cfg = self.cfg
-        dets, labels = detect_items(frame)
+        dets, labels = detect_items(frame, cfg.segment)
         level = belt_level(frame, labels) if cfg.ref_level is not None else None
         ref = np.asarray(cfg.ref_level, np.float32) if cfg.ref_level is not None else None
         matched, ended = self.tracker.update(idx, dets)
@@ -78,7 +108,7 @@ class LineRunner:
             if not t.confirmed or t.touches_border or t.last_det is None or t.id in self._decided:
                 continue
             if cfg.zone_x[0] <= t.x <= cfg.zone_x[1] and idx - self._last_view.get(t.id, -10**9) >= cfg.view_stride:
-                self._views.setdefault(t.id, []).append(extract_crop(frame, labels, t.last_det, ref, level))
+                self._views.setdefault(t.id, []).append(extract_crop(frame, labels, t.last_det, ref, level, cfg.segment.crop))
                 self._last_view[t.id] = idx
 
         decisions: list[ItemDecision] = []

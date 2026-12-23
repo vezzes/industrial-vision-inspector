@@ -15,7 +15,7 @@ def test_pyproject_parses_and_names_the_entry_point():
 
 
 def test_every_yaml_file_parses():
-    files = list(ROOT.glob(".github/**/*.yml")) + list(ROOT.glob("*.yml")) + list(ROOT.glob("configs/*.yaml"))
+    files = list(ROOT.glob(".github/**/*.yml")) + list(ROOT.glob("*.yml")) + list(ROOT.glob("configs/*.yaml")) + list(ROOT.glob("examples/*.yaml"))
     assert files, "expected at least the CI workflow"
     for f in files:
         assert yaml.safe_load(f.read_text()) is not None, f
@@ -36,6 +36,18 @@ def test_license_and_readme_exist():
 
 
 def test_no_personal_files_are_packaged():
-    banned = ("cv", "resume", "резюме", "passport")
+    banned = ("cv", "resume", "\u0440\u0435\u0437\u044e\u043c\u0435", "passport")      # the third is "resume" in Russian
     names = [p.name.lower() for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
     assert not [n for n in names if any(b in n.split(".")[0].split("_") for b in banned)]
+
+
+def test_example_line_config_loads_and_equals_the_simulated_defaults():
+    from ivi.line import LineConfig
+    cfg = LineConfig.from_dict(yaml.safe_load((ROOT / "examples" / "line.yaml").read_text()))
+    assert cfg == LineConfig()
+
+
+def test_adaptation_guide_names_the_folders_the_code_expects():
+    from ivi.folder import DEFECT_DIR, REFERENCE_DIR
+    text = (ROOT / "docs" / "ADAPTING.md").read_text()
+    assert REFERENCE_DIR in text and DEFECT_DIR in text and "examples/line.yaml" in text

@@ -10,6 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .imageio import write_image
 from .line import ItemDecision
 
 SCHEMA = """
@@ -62,7 +63,7 @@ class EventStore:
         evidence = None
         if self.evidence_dir and d.decision != "pass" and d.best_view is not None:
             evidence = str(self.evidence_dir / f"{self.run_id}_item{d.track_id}.png")
-            cv2.imwrite(evidence, evidence_panel(d.best_view[0], d.best_view[1], d.score, threshold))
+            write_image(evidence, evidence_panel(d.best_view[0], d.best_view[1], d.score, threshold))
         score = None if d.score != d.score else d.score           # NaN -> NULL
         self.db.execute(
             "INSERT INTO items (run_id, track_id, first_frame, decided_frame, n_views, score, threshold, decision,"

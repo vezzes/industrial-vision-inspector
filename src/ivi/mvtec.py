@@ -22,6 +22,7 @@ import numpy as np
 from .detector import PatchMemoryDetector
 from .evaluate import auroc
 from .features import ResNetFeatures
+from .imageio import read_bgr, read_gray
 
 SIZE = 224
 
@@ -55,18 +56,14 @@ def load_category(root: str | Path, category: str) -> tuple[list[Path], list[Tes
 
 
 def read_image(path: Path, size: int = SIZE) -> np.ndarray:
-    img = cv2.imread(str(path), cv2.IMREAD_COLOR)
-    if img is None:
-        raise OSError(f"cannot read {path}")
+    img = read_bgr(path)
     return cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA).astype(np.float32)
 
 
 def read_mask(path: Path | None, size: int = SIZE) -> np.ndarray:
     if path is None:
         return np.zeros((size, size), bool)
-    m = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
-    if m is None:
-        raise OSError(f"cannot read {path}")
+    m = read_gray(path)
     return cv2.resize(m, (size, size), interpolation=cv2.INTER_NEAREST) > 0
 
 
@@ -106,6 +103,34 @@ def evaluate_category(root: str | Path, category: str, weights_path: str | None,
     return {"category": category, "train_images": len(train_paths), "test_images": len(test),
             "test_good": len(good), "test_defective": len(bad), "pretrained_backbone": ext.pretrained,
             "image_auroc": auroc(bad, good), "pixel_auroc_subsampled": pixel_auroc, "image_auroc_by_defect": per_kind}
+
+
+def list_categories(root: str | Path) -> list[str]:
+    """Sub-folders of `root` that look like MVTec categories (they hold train/good)."""
+    return sorted(d.name for d in Path(root).iterdir() if (d / "train" / "good").is_dir())
+
+
+def evaluate_all(root: str | Path, weights_path: str | None, max_train: int | None = None,
+                 progress=None) -> dict:
+    """Run every category found under `root` and average the image-level and pixel-level AUROC. A category that cannot
+    be evaluated is recorded with its error and left out of the averages, not silently dropped."""
+    cats = list_categories(root)
+    if not cats:
+        raise FileNotFoundError(f"no MVTec-style categories (folders with train/good) found in {root}")
+    out: dict = {"categories": {}, "errors": {}}
+    for c in cats:
+        if progress:
+            progress(f"category {c}")
+        try:
+            out["categories"][c] = evaluate_category(root, c, weights_path, max_train=max_train)
+        except (FileNotFoundError, ValueError, OSError) as e:
+            out["errors"][c] = str(e)
+    ok = out["categories"].values()
+    if ok:
+        out["mean_image_auroc"] = float(np.mean([r["image_auroc"] for r in ok]))
+        out["mean_pixel_auroc_subsampled"] = float(np.mean([r["pixel_auroc_subsampled"] for r in ok]))
+    out["n_categories_evaluated"] = len(out["categories"])
+    return out
 
 
 def write(result: dict, path: str | Path) -> None:

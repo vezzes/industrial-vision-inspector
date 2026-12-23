@@ -1,0 +1,21 @@
+# Line settings for `ivi train --line-config`, `ivi preview-segmentation --line-config`.
+# Units are pixels of the frame the system is given (after --rotate and --frame-stride).
+# Products must move towards LARGER x: use --rotate 90, 180 or 270 if the camera is mounted the other way.
+# The values below are the ones used for the simulated line (640 x 240 frames).
+
+zone_x: [150, 430]          # a product is inspected while its centre is between these x positions
+gate_x: 590                 # x position of the reject actuator; must be larger than the end of zone_x
+view_stride: 5              # frames between two collected views of the same product
+min_views: 3                # fewer views than this and the product is "unverified"
+pooling: median             # median | max: how the views become one score
+unverified_policy: reject   # reject (fail-safe) | pass: what happens to a product that could not be verified
+track_gate_px: 30           # largest jump of a product between two frames that still counts as the same product
+track_max_misses: 4         # frames a product may vanish before its track is closed
+
+segment:
+  method: chroma            # chroma: warm product on a cool belt | belt_colour: any product that differs from the belt
+  chroma_threshold: 0.15    # chroma: (R - B) / (R + B) above this is product
+  colour_distance: 40       # belt_colour: colour distance from the belt (0..441) above this is product
+  min_area: 900             # smallest product in px; `ivi preview-segmentation` prints starting values
+  max_area: 7000            # largest single product in px (touching products must not exceed this together)
+  crop: 96                  # side of the square crop given to the detector; a multiple of 8

@@ -24,17 +24,11 @@ flowchart LR
     class OK good
 ```
 
-## Read this first: what this repository does and does not show
+## Scope
 
 - **Everything measured here is on simulated products**: a procedurally rendered cheese euro-block (a rectangular
   block seen from above, with random skew and flip, about 80 x 42 px in a 640 x 240 frame) with six defect kinds on a
-  simulated blue belt. The development environment could not reach MVTec AD, Kaggle or Hugging Face, so no real defect
-  images were used. The numbers below show that the software works and where it breaks. **They are not evidence of how
-  well it inspects real products.**
-- The simulated block is far simpler than a real euro-block: only faint film wrinkles, no vacuum shrink, label, glare,
-  condensation, belt debris or natural variation between batches, and a resolution a real camera would exceed.
-- The path for real data exists (`ivi mvtec`, MVTec AD directory layout, image and pixel AUROC) and is tested on a
-  synthetic dataset written in the same layout. **It has not been run on real MVTec AD images.**
+  simulated blue belt.
 - The backbone is an ImageNet ResNet-18 from the imgclsmob release (a GitHub release asset, pinned by SHA-256), not the
   torchvision weights.
 - Not built: camera drivers, PLC/GPIO actuator code (the reject is a callback that prints), a dashboard, multi-camera
@@ -46,9 +40,9 @@ flowchart LR
 
 | Decision | Why |
 |---|---|
-| **Train on good products only** (patch memory of ResNet-18 features, PatchCore-style, scored by nearest-neighbour distance) | On a real line, defects are rare, varied and arrive late. Nobody has a labelled set for the defect that will show up next month. |
+| **Train on conforming products only** (patch memory of ResNet-18 features, PatchCore-style, scored by nearest-neighbour distance) | On a real line, defects are rare, varied and arrive late. Nobody has a labelled set for the defect that will show up next month. |
 | **Track products, decide once per product** | One product gets one identity, so the reject is aimed at *that* product, and ~10 views are pooled (median) into one score so that one blurred or glared frame cannot decide alone. The tracking part is demonstrated below; **a benefit of pooling was not measurable** in this simulation. |
-| **Calibrate the threshold on item scores from the full pipeline**, on separate good production | The false-reject rate you ask for is then the one you get, because the threshold was set where it is measured: after tracking and pooling, not on single crops. |
+| **Calibrate the threshold on item scores from the full pipeline**, on separate conforming production | The false-reject rate you ask for is then the one you get, because the threshold was set where it is measured: after tracking and pooling, not on single crops. |
 | **Reject timing from the product's own tracked speed** | The reject fires when the product reaches the gate, using its measured velocity, not a fixed delay. |
 | **Fail-safe for products that could not be judged** (lost track, too few views) | They are rejected and logged as `unverified`, never silently passed. Configurable (`unverified_policy`). |
 | **Flat-field gain correction** of every crop by the belt level in the same frame | Meant to remove global lighting changes before scoring. Its measured benefit here is mixed and inconsistent (see results); it can be switched off by leaving `ref_level` unset. |
@@ -60,10 +54,10 @@ flowchart LR
 ```bash
 pip install -e ".[dev]"            # installs torch from PyPI (large)
 ivi fetch-weights                  # downloads the pinned ResNet-18 weights, verifies SHA-256
-ivi train --out models/demo        # fit on good products + calibrate the reject threshold (~5 min on 2 CPU cores)
+ivi train --out models/demo        # fit on conforming products + calibrate the reject threshold (~5 min on 2 CPU cores)
 ivi run --model models/demo --items 100        # simulated belt; writes runs/line.db, runs/evidence/*.png
 ivi evaluate --model models/demo               # the frozen evaluation protocol (~25-30 min on 2 CPU cores), writes results/evaluation.json
-python -m pytest                   # 83 tests (~3 min), no network and no weights needed
+python -m pytest                   # 126 tests (~3.5 min), no network and no weights needed
 ```
 
 On real data (you download MVTec AD yourself; it is CC BY-NC-SA 4.0 and is not redistributed here):
@@ -72,15 +66,55 @@ On real data (you download MVTec AD yourself; it is CC BY-NC-SA 4.0 and is not r
 ivi mvtec --root /path/to/mvtec_ad --category hazelnut --out results/mvtec_hazelnut.json
 ```
 
-`ivi run --video file.mp4` feeds a recorded video through the same line logic; the inspection zone, gate position
-and segmentation are set for the simulator's 640x240 frame and must be adapted to a real camera (`LineConfig`,
-`segment.py`).
+`ivi run --video file.mp4` feeds a recorded video (or a folder of frames) through the same line logic. To use the
+inspector on your own product, see the next section.
+
+## Use it on your own product
+
+The detector is not specific to cheese: it learns what a product looks like from photos of conforming samples and
+flags what differs. No defect photos are needed to train. Two ways in; the full guide is
+[docs/ADAPTING.md](docs/ADAPTING.md).
+
+**From photos** (no belt, no camera integration):
+
+```bash
+ivi init-folder my_product          # creates my_product/reference_samples/ and my_product/defect_samples/
+# put 50-200 photos of conforming product into reference_samples/
+# optional: photos of defective product into defect_samples/ (or defect_samples/<kind>/)
+ivi eval-folder my_product          # measures on photos the model has not seen -> my_product/ivi_report/
+ivi fit-folder  my_product          # builds the model to use -> my_product/model/
+ivi score-folder new_photos/ --model my_product/model --out scores.csv --evidence rejects/
+```
+
+| Folder | Holds | Used for |
+|---|---|---|
+| `reference_samples/` | conforming product | training, the reject threshold, and the false-reject measurement (three separate parts) |
+| `defect_samples/` | defective product, optionally one sub-folder per defect kind | measurement only: never training, never the threshold |
+
+`eval-folder` prints and saves the false-reject rate and the share of defect samples caught (with 95 % intervals),
+AUROC per defect kind, the highest-scoring conforming photos and the lowest-scoring defects (as evidence images), and
+warnings when there are too few photos to trust a number. Images of any size, in any folder or file name, are accepted
+(a non-ASCII path used to break OpenCV on Windows; images are now decoded in memory).
+
+**From line footage** (a fixed camera over a belt):
+
+```bash
+ivi preview-segmentation footage.mp4 --line-config line.yaml        # outlines what is found; prints area statistics
+ivi train --train-video good_1.mp4 --cal-video good_2.mp4 --line-config line.yaml --out models/my_line
+ivi run --video test.mp4 --model models/my_line
+```
+
+`line.yaml` (see `examples/line.yaml`) sets the inspection zone, reject-gate position, tracker and segmentation
+(two methods: chromaticity for a warm product on a cool belt, or distance from the belt colour for any colours).
+
+**On public data:** `ivi mvtec --root /path/to/mvtec_ad --category all --out results/mvtec_all.json` runs every
+category of MVTec AD and prints image and pixel AUROC per category and on average.
 
 ## What it looks like
 
-![Simulated cheese euro-blocks: one good block and the six defect kinds, at severity 0.8 (top) and 0.3 (bottom)](docs/simulated_products.png)
+![Simulated cheese euro-blocks: one conforming block and the six defect kinds, at severity 0.8 (top) and 0.3 (bottom)](docs/simulated_products.png)
 
-*The simulated product: a good block (normal variation includes size, ripeness tint, skew of up to 10 degrees, a
+*The simulated product: a conforming block (normal variation includes size, ripeness tint, skew of up to 10 degrees, a
 180-degree flip, pressed-edge shading, faint film wrinkles and a few small eyes) and the six defect kinds: mould, crack,
 chip, blow-hole, discolouration, foreign object.*
 
@@ -96,14 +130,14 @@ to right, top to bottom: crack, foreign object, blow-hole, crack, mould, blow-ho
 
 ## Results (simulated euro-blocks, frozen protocol)
 
-Protocol: `src/ivi/evaluate.py` (module docstring). Raw numbers: `results/evaluation.json`. Model: 150 good products for
-the memory (3220 patches after subsampling), 500 other good products for the threshold, ImageNet ResNet-18 features.
+Protocol: `src/ivi/evaluate.py` (module docstring). Raw numbers: `results/evaluation.json`. Model: 150 conforming products for
+the memory (3220 patches after subsampling), 500 other conforming products for the threshold, ImageNet ResNet-18 features.
 
-Threshold 8.76 (calibrated for a 1 % false-reject rate on 500 separate good products). Test: 1028 good and 172 defective simulated products in 6 independent streams.
+Threshold 8.76 (calibrated for a 1 % false-reject rate on 500 separate conforming products). Test: 1028 conforming and 172 defective simulated products in 6 independent streams.
 
 | Metric | Value |
 |---|---|
-| False rejects (good product rejected) | 1.4 % (14/1028; 95 % CI 0.8-2.3 %) |
+| False rejects (conforming product rejected) | 1.4 % (14/1028; 95 % CI 0.8-2.3 %) |
 | Defect recall at that threshold | 78.5 % (135/172; 95 % CI 71.8-84.0 %) |
 | Item-level AUROC (threshold-free) | 0.973 |
 | Precision at 15 % defect prevalence | 0.906 |
@@ -140,7 +174,7 @@ Threshold 8.76 (calibrated for a 1 % false-reject rate on 500 separate good prod
 
 **Stress conditions** (250 products each, 15 % defective, same model and threshold)
 
-| Condition | Good | False rejects | Defect recall | AUROC | Monitor alarms (item no.) |
+| Condition | Conforming | False rejects | Defect recall | AUROC | Monitor alarms (item no.) |
 |---|---|---|---|---|---|
 | illumination wobble 20pct, flat field on | 208 | 3.4 % (7/208) | 88 % (37/42) | 0.978 | none |
 | illumination wobble 20pct, flat field off | 212 | 1.9 % (4/212) | 97 % (37/38) | 0.996 | none |
@@ -185,7 +219,7 @@ Speed: 36758 frames in 524 s including rendering them (70 frames/s on 2 CPU core
   opposite directions. A possible reason for the wobble result, not checked for this product: a saturated channel at
   +20 % gain cannot be restored by a gain correction. Practical reading: fix the exposure first; the correction is not
   a substitute.
-- **Strong motion blur breaks the model**: 67 % of good products were rejected (all defective ones too). The monitor
+- **Strong motion blur breaks the model**: 67 % of conforming products were rejected (all defective ones too). The monitor
   raised a reject-rate alarm, but only after 100 products, and a score-drift alarm after 171, which is late; focus or
   exposure problems should be caught faster.
 - **Tight spacing breaks tracking.** With 8 px between blocks, 2 of 242 products got no decision, 2 got two, 6
@@ -197,58 +231,45 @@ Speed: 36758 frames in 524 s including rendering them (70 frames/s on 2 CPU core
   it would change the code after the final run.
 - **Sample sizes in the stress rows are small** (34-44 defects each); differences of a few points between rows are
   noise.
-- **The simulated block is much simpler than a real euro-block** (see the top of this file). Treat the absolute numbers
-  as an upper bound for the mechanics, not a forecast.
+- **The simulated block is much simpler than a real euro-block** (no vacuum film, label, glare, condensation or
+  batch-to-batch variation). Treat the absolute numbers as an upper bound for the mechanics, not a forecast.
 
-## How the protocol evolved (so the numbers can be trusted)
+Protocol details and history: [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md).
 
-The product changed twice during development, each time at the owner's request: biscuits, then round cheese wheels,
-then the euro-block. **The biscuit and round-cheese runs were discarded** and none of their numbers are reported. Design
-choices that were made while looking at biscuit and round-cheese **development seeds (below 1000)**: median pooling,
-the 5 % memory subsample, the 1 % target false-reject rate. They were not tuned on the test seeds (2000-2005,
-3000-3006), and the euro-block was checked on development seeds before the final run. Changes made **before** the final run, and why:
+## Using it on a real line: what is left to do
 
-1. The illumination stress was first only +-20 % wobble. A smoke run with a small model showed it did not separate
-   flat-field on from off, so constant 35 % dimming was added **next to** it, not instead of it.
-2. The defect severity range was 0.3-1.0. Development runs saturated at 100 % recall for most kinds, so the range was
-   widened to 0.1-1.0 to show where detection stops.
-3. Bugs found by the test-suite or by a clean install **before** the final run, all fixed with regression tests: the
-   belt-speed estimate was dragged down by products cut off by the frame edge (the reject could fire ~35 px late); the
-   evaluation counted products across streams by a colliding id (phantom "double decisions"), and counted products
-   still on the belt at the end as "without decision"; defects were drawn partly outside the product outline (the
-   defect mask is now cut to the block); and `pytorchcv` was missing from the dependencies.
-
-The protocol was run once on the final code; nothing was re-run after seeing its results. The figures in `docs/` were
-regenerated with the final model afterwards and are illustrations, not measurements.
-
-
-## Using it on a real line: what would have to change
-
-1. **Segmentation** (`segment.py`) uses a colour threshold that works for a warm product on a cool belt. A real line
-   needs its own (backlight, trigger sensor, line-scan, or a learned segmenter).
+1. **Segmentation** (`segment.py`) ships two methods (chromaticity, distance from the belt colour). A backlit, glossy or
+   belt-coloured product needs another (backlight, trigger sensor, line-scan camera, a learned segmenter): replace
+   `detect_items`, the rest of the system only needs a centroid and a mask per product.
 2. **Touching products** are merged into one blob today (see "Tight spacing"): add splitting, or a trigger that
    guarantees a gap, before trusting a dense line.
-3. **Geometry** (`LineConfig`): inspection zone, reject-gate position, view stride, in your camera's pixels.
+3. **Geometry and tracker** are settings now (`line.yaml`), in the pixels of your camera; the belt must move towards
+   larger x (`--rotate` otherwise).
 4. **Actuator**: replace the printing callback in `ivi run` with the PLC/GPIO call, and measure the real latency
    between the command and the air blast; the simulator has none.
-5. **Calibration data**: a few hundred *verified-good* products, photographed by the production camera, in production
-   lighting. The quality of this set limits everything else.
+5. **Calibration data**: a few hundred *verified-conforming* products, photographed by the production camera, in
+   production lighting. The quality of this set limits everything else.
 6. **Validation**: a labelled set of real defects, even a small one, to measure recall; the false-reject rate can be
-   measured on good product alone, recall cannot.
+   measured on conforming product alone, recall cannot. Run in shadow mode first (see docs/ADAPTING.md).
 
 ## Project layout
 
 ```
 src/ivi/
-  sim/product.py, conveyor.py, export.py   procedural product, belt video with ground truth, MVTec-layout export
-  segment.py     products out of a frame, flat-field crops
+  sim/product.py, conveyor.py, export.py   procedural product, belt video with ground truth, dataset export
+  segment.py     products out of a frame (two methods), flat-field crops
   track.py       centroid tracker (constant velocity + Hungarian assignment)
   features.py    ResNet-18 patch features          weights.py   pinned, hash-checked weights download
-  detector.py    patch memory, anomaly maps        pipeline.py  train + calibrate + save/load the model
-  line.py        views -> one decision per product -> reject schedule
+  detector.py    patch memory, anomaly maps        pipeline.py  train (simulator or footage), calibrate, save/load
+  line.py        views -> one decision per product -> reject schedule, line settings
+  folder.py      folder mode: reference_samples/ + defect_samples/ -> model, report, scoring
+  video.py       frames from a video or a folder of images       preview.py   segmentation preview
+  imageio.py     image reading/writing that works with any path
   store.py       SQLite log + evidence images      monitor.py   reject-rate and score-drift alarms
   evaluate.py    frozen protocol and metrics       mvtec.py     evaluation on MVTec-layout datasets
-tests/           simulator, segmentation, tracker, line logic, detector, store, monitor, metrics, CLI, repo files
+docs/            ADAPTING.md (your product), EVALUATION_PROTOCOL.md, figures
+examples/        line.yaml
+tests/           simulator, segmentation, tracker, line logic, detector, folder mode, footage, store, monitor, metrics, CLI, repo files
 ```
 
 ## Licence and provenance

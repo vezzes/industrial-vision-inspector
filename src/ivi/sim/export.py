@@ -6,9 +6,9 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 
-import cv2
 import numpy as np
 
+from ..imageio import write_image
 from .conveyor import FRAME_H, FRAME_W, Conveyor, ConveyorConfig
 from .product import DEFECT_TYPES
 
@@ -39,8 +39,7 @@ def _grab(cfg: ConveyorConfig, n: int, with_masks: bool) -> Iterator[tuple[np.nd
 
 
 def _write(path: Path, img: np.ndarray) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(path), img)
+    write_image(path, img)
 
 
 def export_mvtec_layout(root: str | Path, category: str = "cheese", n_train: int = 120, n_test_good: int = 40,
@@ -55,4 +54,18 @@ def export_mvtec_layout(root: str | Path, category: str = "cheese", n_train: int
         for i, (crop, mask) in enumerate(_grab(cfg, n_test_per_defect, True)):
             _write(base / "test" / kind / f"{i:04d}.png", crop)
             _write(base / "ground_truth" / kind / f"{i:04d}_mask.png", mask.astype(np.uint8) * 255)
+    return base
+
+
+def export_folder_layout(root: str | Path, n_reference: int = 80, n_defect_per_kind: int = 12, seed: int = 700) -> Path:
+    """Write simulated products in the folder-mode layout (reference_samples/, defect_samples/<kind>/), the same
+    layout a user fills with photos of their own product."""
+    from ..folder import DEFECT_DIR, REFERENCE_DIR
+    base = Path(root)
+    for i, (crop, _) in enumerate(_grab(ConveyorConfig(seed=seed, defect_rate=0.0), n_reference, False)):
+        _write(base / REFERENCE_DIR / f"{i:04d}.png", crop)
+    for k, kind in enumerate(DEFECT_TYPES):
+        cfg = ConveyorConfig(seed=seed + 10 + k, defect_rate=1.0, defect_kinds=(kind,))
+        for i, (crop, _) in enumerate(_grab(cfg, n_defect_per_kind, False)):
+            _write(base / DEFECT_DIR / kind / f"{i:04d}.png", crop)
     return base

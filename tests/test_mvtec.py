@@ -68,3 +68,22 @@ def test_unreadable_image_is_reported(tmp_path):
 def test_read_mask_without_a_path_is_empty():
     assert not mvtec.read_mask(None).any()
     assert mvtec.read_mask(None).dtype == np.bool_
+
+
+def test_evaluate_all_runs_every_category_and_reports_the_failures(dataset, tmp_path):
+    import shutil
+    for name in ("cheese_a", "cheese_b"):
+        shutil.copytree(dataset / "cheese", tmp_path / name)
+    shutil.copytree(dataset / "cheese", tmp_path / "broken")
+    next((tmp_path / "broken" / "ground_truth" / "crack").glob("*.png")).unlink()
+    (tmp_path / "not_a_category").mkdir()
+    assert mvtec.list_categories(tmp_path) == ["broken", "cheese_a", "cheese_b"]
+    res = mvtec.evaluate_all(tmp_path, None, max_train=6)
+    assert sorted(res["categories"]) == ["cheese_a", "cheese_b"] and list(res["errors"]) == ["broken"]
+    assert "mask" in res["errors"]["broken"] and res["n_categories_evaluated"] == 2
+    assert 0.0 <= res["mean_image_auroc"] <= 1.0
+
+
+def test_evaluate_all_without_categories_is_an_error(tmp_path):
+    with pytest.raises(FileNotFoundError, match="categories"):
+        mvtec.evaluate_all(tmp_path, None)

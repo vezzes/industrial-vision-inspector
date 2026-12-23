@@ -1,6 +1,6 @@
 """Patch-memory anomaly detector (PatchCore-style) trained on defect-free products only.
 
-Fit: collect patch features from good crops (only patches on or next to the product), keep a greedy k-centre
+Fit: collect patch features from conforming crops (only patches on or next to the product), keep a greedy k-centre
 subset (the "memory bank"). Score: each patch of a new crop gets its distance to the nearest memory patch; the
 distance map, upsampled and smoothed, is the anomaly map; the crop's score is its maximum inside the product area.
 
