@@ -31,7 +31,8 @@ my_product/
    the normal variation: batches, positions, lighting you expect in production.
 2. Optional: put photos of defective product in `defect_samples/`, in sub-folders named after the defect
    (`defect_samples/crack/`, `defect_samples/mould/`). More is better: with 20 per kind the 95 % interval on recall is still about +-20 points. **They are never used
-   for training or for the threshold**, only to measure.
+   for training or for the threshold**, only to measure how many defects the model catches. You can start with none and
+   add photos as defects are found on the line; run `eval-folder` again to see the updated catch rate.
 3. `ivi eval-folder my_product` trains on 60 % of the reference photos, sets the threshold on 20 % and measures on the
    remaining 20 % plus all defect samples. Results go to `my_product/ivi_report/`: `report.json`, `scores.csv`,
    `evidence/` (images with the anomaly map) and the evaluation model.

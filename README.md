@@ -72,7 +72,8 @@ inspector on your own product, see the next section.
 ## Use it on your own product
 
 The detector is not specific to cheese: it learns what a product looks like from photos of conforming samples and
-flags what differs. No defect photos are needed to train. Two ways in; the full guide is
+flags what differs. Training needs only photos of conforming product; photos of defects are optional and are used to
+measure how many defects get caught, so they can be added as defects turn up on the line. Two ways in; the full guide is
 [docs/ADAPTING.md](docs/ADAPTING.md).
 
 **From photos** (no belt, no camera integration):
@@ -89,7 +90,7 @@ ivi score-folder new_photos/ --model my_product/model --out scores.csv --evidenc
 | Folder | Holds | Used for |
 |---|---|---|
 | `reference_samples/` | conforming product | training, the reject threshold, and the false-reject measurement (three separate parts) |
-| `defect_samples/` | defective product, optionally one sub-folder per defect kind | measurement only: never training, never the threshold |
+| `defect_samples/` | defective product, optionally one sub-folder per defect kind | measurement only: never training, never the threshold. Add to it as defects are found, then run `eval-folder` again |
 
 `eval-folder` prints and saves the false-reject rate and the share of defect samples caught (with 95 % intervals),
 AUROC per defect kind, the highest-scoring conforming photos and the lowest-scoring defects (as evidence images), and
@@ -274,6 +275,5 @@ tests/           simulator, segmentation, tracker, line logic, detector, folder 
 
 ## Licence and provenance
 
-MIT (see `LICENSE`). The copyright line carries a name taken from a file name and **must be checked by the owner
-before publishing**. ResNet-18 weights: imgclsmob release v0.0.478 (MIT licensed code, ImageNet-trained
+MIT (see `LICENSE`). ResNet-18 weights: imgclsmob release v0.0.478 (MIT licensed code, ImageNet-trained
 weights). MVTec AD is not included and has its own licence.

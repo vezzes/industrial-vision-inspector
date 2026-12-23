@@ -55,7 +55,8 @@ defect_samples/
     Optional. Photos of DEFECTIVE product, either directly in this folder or in one sub-folder per kind of defect
     (for example defect_samples/crack/, defect_samples/mould/). They are never used for training and never used to set
     the threshold: they only measure how many defects the model catches. More is better: with 20 per kind the
-    95% interval on recall is still about +-20 points.
+    95% interval on recall is still about +-20 points. Start with none if you have none, and add photos as defects
+    are found on the line; run eval-folder again to see the updated catch rate.
 
 Taking the photos
     * Same camera, lens, height, lighting and background as on the line where the model will run.
